@@ -1,4 +1,3 @@
-
 trigger:
 - main
 
@@ -67,4 +66,4 @@ stages:
         azureSubscription: 'EmployeeAPI-AzureConnection'
         appType: 'webApp'
         appName: 'employeeapi-sandeepcicd'
-        package: '$(Pipeline.Workspace)/drop/**/*.zip'
+        package: '$(Pipeline.Workspace)/drop'
