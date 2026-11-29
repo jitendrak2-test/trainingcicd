@@ -1,0 +1,42 @@
+trigger:
+- main
+
+pool:
+  name: Default
+  demands:
+  - Agent.Name -equals SANDEEPKARAN
+
+stages:
+
+# =========================
+# STAGE 1: BUILD
+# =========================
+- stage: Build
+  displayName: Build .NET WebAPI
+
+  jobs:
+  - job: BuildJob
+    displayName: Build Application
+
+    steps:
+
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: '10.x'
+
+    - script: dotnet restore
+      displayName: Restore NuGet Packages
+
+    - script: dotnet build --configuration Release
+      displayName: Build Application
+
+    - script: dotnet publish --configuration Release -o $(Build.ArtifactStagingDirectory)
+      displayName: Publish WebAPI
+
+    - task: PublishPipelineArtifact@1
+      displayName: Publish Build Artifact
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifactName: 'drop'
