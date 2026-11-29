@@ -1,3 +1,4 @@
+
 trigger:
 - main
 
@@ -12,11 +13,11 @@ stages:
 # STAGE 1: BUILD
 # =========================
 - stage: Build
-  displayName: Build .NET WebAPI
+  displayName: Build .NET 10 WebAPI
 
   jobs:
   - job: BuildJob
-    displayName: Build Application
+    displayName: Build EmployeeAPI
 
     steps:
 
@@ -40,3 +41,30 @@ stages:
       inputs:
         targetPath: '$(Build.ArtifactStagingDirectory)'
         artifactName: 'drop'
+
+
+# =========================
+# STAGE 2: DEPLOY
+# =========================
+- stage: Deploy
+  displayName: Deploy to Azure App Service
+
+  jobs:
+  - job: DeployJob
+    displayName: Deploy EmployeeAPI
+
+    steps:
+
+    - task: DownloadPipelineArtifact@2
+      displayName: Download Build Artifact
+      inputs:
+        artifact: drop
+        path: '$(Pipeline.Workspace)/drop'
+
+    - task: AzureWebApp@1
+      displayName: Deploy EmployeeAPI to Azure
+      inputs:
+        azureSubscription: 'EmployeeAPI-AzureConnection'
+        appType: 'webApp'
+        appName: 'employeeapi-sandeepcicd'
+        package: '$(Pipeline.Workspace)/drop/**/*.zip'
